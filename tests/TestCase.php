@@ -44,7 +44,13 @@ abstract class TestCase extends BaseTestCase
     /**
      * The body of the last request the stub client was given, decoded.
      *
+     * Each of these `sent*()` helpers is impure: it answers about whichever request was sent
+     * last, so two calls either side of another request differ. Without saying so, PHPStan
+     * 2.3 assumes they return the same thing and reports the second assertion as always true.
+     *
      * @return array<mixed>
+     *
+     * @phpstan-impure
      */
     protected function sentBody(): array
     {
@@ -56,12 +62,17 @@ abstract class TestCase extends BaseTestCase
     /**
      * The path of the last request, without the host - what an assertion about routing
      * actually cares about.
+     *
+     * @phpstan-impure
      */
     protected function sentPath(): string
     {
         return $this->client->lastRequest()->getUri()->getPath();
     }
 
+    /**
+     * @phpstan-impure
+     */
     protected function sentQuery(): string
     {
         return $this->client->lastRequest()->getUri()->getQuery();
@@ -71,6 +82,8 @@ abstract class TestCase extends BaseTestCase
      * The X-Filter header of the last request, decoded.
      *
      * @return array<mixed>
+     *
+     * @phpstan-impure
      */
     protected function sentFilter(): array
     {
